@@ -34,7 +34,15 @@ hytaleTools {
     patchline = property("patchline").toString()
     injectServerJavadocsIntoSources = property("injectServerJavadocsIntoSources").toString().toBoolean()
     generateAssetsBinary = property("generateAssetsBinary").toString().toBoolean()
-    // hytaleHomeOverride = property("hytaleHomeOverride").toString()
+
+    // Use the Assets.zip from the local Hytale install instead of downloading it.
+    // The paths are set in the personal Gradle file (G:\_Programs\.gradle\gradle.properties):
+    //   hytale_assets_release    -> used when patchline = release
+    //   hytale_assets_prerelease -> used when patchline = pre-release
+    // If neither is set (e.g. someone else cloning the repo), the plugin downloads the assets as normal.
+    val assetsKey = if (property("patchline").toString() == "pre-release")
+        "hytale_assets_prerelease" else "hytale_assets_release"
+    findProperty(assetsKey)?.toString()?.takeIf { it.isNotBlank() }?.let { hytaleHomeOverride = it }
 }
 
 repositories {
